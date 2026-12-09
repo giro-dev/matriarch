@@ -40,9 +40,7 @@ jobs:
 
       - name: Hugo module download
         working-directory: website
-        run: |
-          hugo mod get -u
-          hugo mod vendor
+        run: hugo mod vendor
 
       - name: Install Node.js dependencies
         working-directory: website
