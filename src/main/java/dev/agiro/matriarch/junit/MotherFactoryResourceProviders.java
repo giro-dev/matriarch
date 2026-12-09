@@ -1,15 +1,10 @@
 package dev.agiro.matriarch.junit;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.agiro.matriarch.domain.core.ObjectMotherGenerator;
 import dev.agiro.matriarch.domain.model.ClassDefinition;
 import dev.agiro.matriarch.domain.model.Overrider;
 import dev.agiro.matriarch.junit.annotations.MotherFactoryResource;
-import dev.agiro.matriarch.junit.annotations.OverrideField;
-import dev.agiro.matriarch.junit.annotations.internal.NoSupplier;
 import dev.agiro.matriarch.junit.annotations.RandomArg;
-import dev.agiro.matriarch.util.OverrideUtils;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.ParameterResolutionException;
 import org.junit.jupiter.params.provider.Arguments;
@@ -18,8 +13,6 @@ import org.junit.jupiter.params.support.AnnotationConsumer;
 
 import java.util.Arrays;
 import java.util.Map;
-import java.util.function.Supplier;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static dev.agiro.matriarch.util.OverrideUtils.computeOverrideDefinitions;
@@ -60,7 +53,6 @@ public class MotherFactoryResourceProviders implements ArgumentsProvider, Annota
     private Arguments[] arguments;
 
     private final ObjectMotherGenerator generator = new ObjectMotherGenerator();
-    private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Override
     public Stream<? extends Arguments> provideArguments(ExtensionContext extensionContext) {

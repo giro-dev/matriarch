@@ -31,7 +31,7 @@ class ParameterizedMotherExampleTest {
                     name = "Valid Email User",
                     targetClass = AllArgsConstructorBasicObjectBasicTypes.class,
                     overrides = {
-                            @OverrideField(field = "charcharacter", value = "a"),
+                            @OverrideField(field = "character", value = "a"),
                             @OverrideField(field = "string", value = "valid@example.com")
                     }
             ),

@@ -1,22 +1,13 @@
 package dev.agiro.matriarch.junit;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.agiro.matriarch.domain.core.Mother;
 import dev.agiro.matriarch.domain.core.Regex;
 import dev.agiro.matriarch.domain.model.Overrider;
 import dev.agiro.matriarch.junit.annotations.MotherConfig;
-import dev.agiro.matriarch.junit.annotations.OverrideField;
-import dev.agiro.matriarch.junit.annotations.internal.NoSupplier;
-import dev.agiro.matriarch.util.OverrideUtils;
 import org.junit.jupiter.api.extension.*;
 
 import java.lang.reflect.Field;
-import java.util.Arrays;
-import java.util.HashMap;
 import java.util.Map;
-import java.util.function.Supplier;
-import java.util.stream.Collectors;
 
 import static dev.agiro.matriarch.util.OverrideUtils.computeOverrideDefinitions;
 
@@ -24,8 +15,6 @@ import static dev.agiro.matriarch.util.OverrideUtils.computeOverrideDefinitions;
  * JUnit 5 extension that generates instances for fields/parameters annotated with @Mother.
  */
 public class MotherExtension implements TestInstancePostProcessor, ParameterResolver {
-
-    private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Override
     public void postProcessTestInstance(Object testInstance, ExtensionContext context) throws Exception {

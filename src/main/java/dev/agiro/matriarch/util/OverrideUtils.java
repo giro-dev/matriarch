@@ -1,8 +1,5 @@
 package dev.agiro.matriarch.util;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.agiro.matriarch.domain.model.Overrider;
 import dev.agiro.matriarch.junit.annotations.OverrideField;
 import dev.agiro.matriarch.junit.annotations.internal.NoSupplier;
@@ -20,7 +17,7 @@ public class OverrideUtils {
                                                                     boolean jsonWins) {
         Map<String, Overrider> map = new java.util.HashMap<>();
         Map<String, Overrider> arrayMap = flattenOverridesArray(overrides);
-        Map<String, Overrider> jsonMap = OverrideUtils.flattenJsonNodes(jsonOverrides);
+        Map<String, Overrider> jsonMap = flattenJson(jsonOverrides);
 
         if (jsonWins) {
             map.putAll(arrayMap);
@@ -32,14 +29,14 @@ public class OverrideUtils {
         return map;
     }
 
-    private static Map<String, Overrider> flattenJsonNodes(String jsonOverrides) {
+    public static Map<String, Overrider> flattenJson(String jsonOverrides) {
         if (jsonOverrides == null || jsonOverrides.isBlank()) {
             return Map.of();
         }
 
         try {
-            return OverrideUtils.flattenJsonNodes(new ObjectMapper().readTree(jsonOverrides));
-        } catch (JsonProcessingException e) {
+            return SimpleJsonParser.flatten(jsonOverrides);
+        } catch (IllegalArgumentException e) {
             throw new ParameterResolutionException("Invalid jsonOverrides: " + e.getMessage(), e);
         }
     }
@@ -64,34 +61,5 @@ public class OverrideUtils {
                             return new Overrider(of.value(), type);
                         }
                 ));
-    }
-
-    public static Map<String, Overrider> flattenJsonNodes(JsonNode node) {
-        Map<String, Overrider> out = new java.util.HashMap<>();
-        flattenJsonNodes(node, "", out);
-        return out;
-    }
-
-    private static void flattenJsonNodes(JsonNode node, String path, Map<String, Overrider> out) {
-        if (node.isValueNode()) {
-            var type = node.isTextual() ? Overrider.OverriderType.STRING : Overrider.OverriderType.OBJECT;
-            out.put(path, new Overrider(node.asText(), type));
-            return;
-        }
-        if (node.isObject()) {
-            node.fields().forEachRemaining(e -> {
-                String p = path.isEmpty() ? e.getKey() : path + "." + e.getKey();
-                flattenJsonNodes(e.getValue(), p, out);
-            });
-            return;
-        }
-        if (node.isArray()) {
-            for (int i = 0; i < node.size(); i++) {
-                // Use the same coordinate format the collection generators consume:
-                // "parent[i]" (no separating dot before the bracket).
-                String p = path + "[" + i + "]";
-                flattenJsonNodes(node.get(i), p, out);
-            }
-        }
     }
 }
