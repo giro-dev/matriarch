@@ -235,33 +235,70 @@ public final class ValueConverter {
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static Enum<?> toEnum(Object value, Class<? extends Enum> enumType) {
         if (value instanceof Number n) {
-            Enum<?>[] constants = enumType.getEnumConstants();
-            int ordinal = n.intValue();
-            if (ordinal >= 0 && ordinal < constants.length) {
-                return constants[ordinal];
-            }
-            throw new IllegalArgumentException("Enum ordinal " + ordinal + " out of range for " + enumType.getName());
+            return enumByOrdinal(n.intValue(), enumType);
         }
-        return Enum.valueOf(enumType, value.toString().trim());
+        String s = value.toString().trim();
+        try {
+            return Enum.valueOf(enumType, s);
+        } catch (IllegalArgumentException e) {
+            try {
+                return enumByOrdinal(Integer.parseInt(s), enumType);
+            } catch (NumberFormatException ignored) {
+                throw e;
+            }
+        }
+    }
+
+    @SuppressWarnings("rawtypes")
+    private static Enum<?> enumByOrdinal(int ordinal, Class<? extends Enum> enumType) {
+        Enum<?>[] constants = enumType.getEnumConstants();
+        if (ordinal >= 0 && ordinal < constants.length) {
+            return constants[ordinal];
+        }
+        throw new IllegalArgumentException("Enum ordinal " + ordinal + " out of range for " + enumType.getName());
     }
 
     private static Instant toInstant(Object value) {
         if (value instanceof Timestamp ts) return ts.toInstant();
         if (value instanceof Date d) return d.toInstant();
-        if (value instanceof Number n) return Instant.ofEpochMilli(n.longValue());
+        if (value instanceof Number n) {
+            return epochSecondsToInstant(toBigDecimal(n));
+        }
         String s = value.toString().trim();
         try {
             return Instant.parse(s);
         } catch (Exception ignored) {
-            return Instant.ofEpochMilli(Long.parseLong(s));
+            return epochSecondsToInstant(new BigDecimal(s));
         }
+    }
+
+    private static Instant epochSecondsToInstant(BigDecimal epochSeconds) {
+        BigInteger seconds = epochSeconds.toBigInteger();
+        BigDecimal fractional = epochSeconds.subtract(new BigDecimal(seconds));
+        long nanos = fractional.movePointRight(9).longValue();
+        return Instant.ofEpochSecond(seconds.longValueExact(), nanos);
     }
 
     private static LocalDate toLocalDate(Object value) {
         if (value instanceof LocalDateTime ldt) return ldt.toLocalDate();
+        if (value instanceof OffsetDateTime odt) return odt.toLocalDate();
+        if (value instanceof ZonedDateTime zdt) return zdt.toLocalDate();
         if (value instanceof java.sql.Date d) return d.toLocalDate();
         if (value instanceof Date d) return d.toInstant().atOffset(ZoneOffset.UTC).toLocalDate();
-        return LocalDate.parse(value.toString().trim());
+        String s = value.toString().trim();
+        try {
+            return LocalDate.parse(s);
+        } catch (Exception ignored) {
+            try {
+                return LocalDateTime.parse(s).toLocalDate();
+            } catch (Exception ignored2) {
+                try {
+                    return OffsetDateTime.parse(s).toLocalDate();
+                } catch (Exception ignored3) {
+                    return Instant.parse(s).atOffset(ZoneOffset.UTC).toLocalDate();
+                }
+            }
+        }
     }
 
     private static LocalDateTime toLocalDateTime(Object value) {
@@ -273,7 +310,7 @@ public final class ValueConverter {
 
     private static Timestamp toTimestamp(Object value) {
         if (value instanceof Instant inst) return Timestamp.from(inst);
-        if (value instanceof LocalDateTime ldt) return Timestamp.valueOf(ldt);
+        if (value instanceof LocalDateTime ldt) return Timestamp.from(ldt.toInstant(ZoneOffset.UTC));
         if (value instanceof Date d) return new Timestamp(d.getTime());
         if (value instanceof Number n) return new Timestamp(n.longValue());
         String s = value.toString().trim();
@@ -281,9 +318,17 @@ public final class ValueConverter {
             return Timestamp.from(Instant.parse(s));
         } catch (Exception ignored) {
             try {
-                return Timestamp.valueOf(LocalDateTime.parse(s));
+                return Timestamp.from(OffsetDateTime.parse(s).toInstant());
             } catch (Exception ignored2) {
-                return Timestamp.valueOf(s);
+                try {
+                    return Timestamp.from(LocalDateTime.parse(s).toInstant(ZoneOffset.UTC));
+                } catch (Exception ignored3) {
+                    try {
+                        return new Timestamp(Long.parseLong(s));
+                    } catch (NumberFormatException ignored4) {
+                        return Timestamp.valueOf(s);
+                    }
+                }
             }
         }
     }

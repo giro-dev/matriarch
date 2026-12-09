@@ -89,19 +89,26 @@ class NativeJsonAndConverterTest {
         assertEquals(new BigInteger("99999999999999999999"), ValueConverter.convert("99999999999999999999", BigInteger.class));
         assertEquals(SampleStatus.ACTIVE, ValueConverter.convert("ACTIVE", SampleStatus.class));
         assertEquals(SampleStatus.INACTIVE, ValueConverter.convert(1, SampleStatus.class));
+        assertEquals(SampleStatus.INACTIVE, ValueConverter.convert("1", SampleStatus.class));
 
         UUID uuid = UUID.randomUUID();
         assertEquals(uuid, ValueConverter.convert(uuid.toString(), UUID.class));
 
         LocalDate date = LocalDate.of(2026, 5, 10);
         assertEquals(date, ValueConverter.convert("2026-05-10", LocalDate.class));
+        assertEquals(date, ValueConverter.convert("2026-05-10T14:30:00", LocalDate.class));
+        assertEquals(date, ValueConverter.convert("2026-05-10T14:30:00Z", LocalDate.class));
 
         LocalDateTime dateTime = LocalDateTime.of(2026, 5, 10, 14, 30, 0);
         assertEquals(dateTime, ValueConverter.convert("2026-05-10T14:30:00", LocalDateTime.class));
 
         Instant instant = Instant.parse("2026-05-10T14:30:00Z");
         assertEquals(instant, ValueConverter.convert("2026-05-10T14:30:00Z", Instant.class));
+        assertEquals(Instant.ofEpochSecond(1700000000L, 500_000_000L), ValueConverter.convert("1700000000.5", Instant.class));
+        assertEquals(Instant.ofEpochSecond(1700000000L), ValueConverter.convert(1700000000L, Instant.class));
         assertEquals(Timestamp.from(instant), ValueConverter.convert("2026-05-10T14:30:00Z", Timestamp.class));
+        assertEquals(Timestamp.from(instant), ValueConverter.convert("2026-05-10T14:30:00", Timestamp.class));
+        assertEquals(new Timestamp(1700000000000L), ValueConverter.convert("1700000000000", Timestamp.class));
         assertEquals(Date.from(instant), ValueConverter.convert("2026-05-10T14:30:00Z", Date.class));
 
         assertEquals(URI.create("https://example.com"), ValueConverter.convert("https://example.com", URI.class));
