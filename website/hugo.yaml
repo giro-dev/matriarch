@@ -12,7 +12,8 @@ enableInlineShortcodes: true
 
 params:
   description: "ObjectMother library for flexible test data generation"
-  author: "Albert Giró Quer"
+  author:
+    name: "Albert Giró Quer"
   favicon: "image/icon.svg"
   # Docsy theme customization
   ui:
