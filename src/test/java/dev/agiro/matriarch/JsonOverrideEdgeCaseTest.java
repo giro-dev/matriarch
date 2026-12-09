@@ -39,7 +39,7 @@ class JsonOverrideEdgeCaseTest {
         String json = """
                 { "name": "Ada", "age": 42, "active": true }
                 """;
-        Map<String, Overrider> m = OverrideUtils.flattenJsonNodes(new com.fasterxml.jackson.databind.ObjectMapper().readTree(json));
+        Map<String, Overrider> m = OverrideUtils.flattenJson(json);
         assertEquals(3, m.size());
         assertEquals("Ada", m.get("name").value());
         assertEquals(Overrider.OverriderType.STRING, m.get("name").type());
@@ -55,7 +55,7 @@ class JsonOverrideEdgeCaseTest {
         String json = """
                 { "user": { "address": { "city": "Paris" } } }
                 """;
-        Map<String, Overrider> m = OverrideUtils.flattenJsonNodes(new com.fasterxml.jackson.databind.ObjectMapper().readTree(json));
+        Map<String, Overrider> m = OverrideUtils.flattenJson(json);
         assertEquals(1, m.size());
         assertEquals("Paris", m.get("user.address.city").value());
     }
@@ -69,7 +69,7 @@ class JsonOverrideEdgeCaseTest {
         String json = """
                 { "items": ["a", "b", "c"] }
                 """;
-        Map<String, Overrider> m = OverrideUtils.flattenJsonNodes(new com.fasterxml.jackson.databind.ObjectMapper().readTree(json));
+        Map<String, Overrider> m = OverrideUtils.flattenJson(json);
         assertTrue(m.containsKey("items[0]"), "expected items[0] but got " + m.keySet());
         assertTrue(m.containsKey("items[1]"));
         assertTrue(m.containsKey("items[2]"));
